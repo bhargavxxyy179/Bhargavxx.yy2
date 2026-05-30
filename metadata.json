@@ -1,0 +1,6 @@
+{
+  "name": "MLBB Companion AI",
+  "description": "An expert companion app for Mobile Legends providing real-time drafts, counter picks, custom builds, emblems, and strategic AI coaching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
