@@ -34,6 +34,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.Image
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.database.DraftHistoryItem
 import com.example.data.model.Hero
@@ -77,13 +80,15 @@ fun MLBBMainDashboard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
+                        Image(
+                            painter = painterResource(id = com.example.R.drawable.app_logo_icon),
+                            contentDescription = "App Logo",
                             modifier = Modifier
-                                .size(10.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(MaterialTheme.colorScheme.secondary)
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .border(1.5.dp, GoldPrimary, RoundedCornerShape(6.dp))
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "MLBB COMPANION AI",
                             style = MaterialTheme.typography.titleMedium,
@@ -813,18 +818,28 @@ fun DraftLabScreen(viewModel: com.example.ui.viewmodel.MLBBViewModel) {
                                     } else Color(0xFF2D3748)
                                 )
                             ) {
-                                Column(modifier = Modifier.padding(10.dp)) {
-                                    Text(
-                                        text = hero.name,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = LightText
-                                    )
-                                    Text(
-                                        text = hero.role,
-                                        fontSize = 10.sp,
-                                        color = DimText
-                                    )
+                                Row(
+                                    modifier = Modifier.padding(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    HeroAvatar(hero = hero, size = 28.dp)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Column {
+                                        Text(
+                                            text = hero.name,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = LightText,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = hero.role,
+                                            fontSize = 9.sp,
+                                            color = DimText,
+                                            maxLines = 1
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -852,6 +867,8 @@ fun SelectedHeroRow(hero: Hero, onRemove: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
+            HeroAvatar(hero = hero, size = 32.dp)
+            Spacer(modifier = Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = hero.name,
@@ -1113,65 +1130,81 @@ fun HeroGridCard(hero: Hero, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = BorderStroke(1.dp, Color(0xFF2D3748)),
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HeroAvatar(hero = hero, size = 36.dp)
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = hero.name,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = LightText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    // Micro role badge
+                    Box(
+                        modifier = Modifier
+                            .background(
+                                color = when (hero.role) {
+                                    "Tank" -> Color(0xFF3182CE)
+                                    "Fighter" -> Color(0xFFDD6B20)
+                                    "Assassin" -> Color(0xFFE53E3E)
+                                    "Mage" -> Color(0xFF805AD5)
+                                    "Marksman" -> Color(0xFFECC94B)
+                                    else -> Color(0xFF319795) // Support
+                                }.copy(alpha = 0.2f),
+                                shape = RoundedCornerShape(3.dp)
+                            )
+                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = hero.role.take(3).uppercase(),
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.Black,
+                            color = when (hero.role) {
+                                "Tank" -> Color(0xFF63B3ED)
+                                "Fighter" -> Color(0xFFF6AD55)
+                                "Assassin" -> Color(0xFFFC8181)
+                                "Mage" -> Color(0xFFB794F4)
+                                "Marksman" -> Color(0xFFF6E05E)
+                                else -> Color(0xFF4FD1C5)
+                            }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(2.dp))
+
                 Text(
-                    text = hero.name,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = LightText,
+                    text = "Spell: ${hero.recommendedSpell}",
+                    fontSize = 10.sp,
+                    color = DimText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-
-                // Micro role badge
-                Box(
-                    modifier = Modifier
-                        .background(
-                            color = when (hero.role) {
-                                "Tank" -> Color(0xFF3182CE)
-                                "Fighter" -> Color(0xFFDD6B20)
-                                "Assassin" -> Color(0xFFE53E3E)
-                                "Mage" -> Color(0xFF805AD5)
-                                "Marksman" -> Color(0xFFECC94B)
-                                else -> Color(0xFF319795) // Support
-                            }.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(3.dp)
-                        )
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = hero.role.take(3).uppercase(),
-                        fontSize = 8.sp,
-                        fontWeight = FontWeight.Black,
-                        color = when (hero.role) {
-                            "Tank" -> Color(0xFF63B3ED)
-                            "Fighter" -> Color(0xFFF6AD55)
-                            "Assassin" -> Color(0xFFFC8181)
-                            "Mage" -> Color(0xFFB794F4)
-                            "Marksman" -> Color(0xFFF6E05E)
-                            else -> Color(0xFF4FD1C5)
-                        }
-                    )
-                }
+                Text(
+                    text = "Emblem: ${hero.recommendedEmblem}",
+                    fontSize = 10.sp,
+                    color = DimText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "Spell: ${hero.recommendedSpell}",
-                fontSize = 11.sp,
-                color = DimText
-            )
-            Text(
-                text = "Emblem: ${hero.recommendedEmblem}",
-                fontSize = 11.sp,
-                color = DimText
-            )
         }
     }
 }
@@ -1213,19 +1246,23 @@ fun HeroDetailScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text(
-                            text = hero.name,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Black,
-                            color = GoldPrimary
-                        )
-                        Text(
-                            text = "${hero.role} Roster Rank Specialist",
-                            fontSize = 12.sp,
-                            color = CyanSecondary,
-                            fontWeight = FontWeight.Bold
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        HeroAvatar(hero = hero, size = 52.dp)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = hero.name,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Black,
+                                color = GoldPrimary
+                            )
+                            Text(
+                                text = "${hero.role} Roster Rank Specialist",
+                                fontSize = 12.sp,
+                                color = CyanSecondary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
 
                     IconButton(
@@ -1459,6 +1496,87 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun HeroAvatar(
+    hero: Hero,
+    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp = 40.dp
+) {
+    if (hero.name.equals("Gusion", ignoreCase = true)) {
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(RoundedCornerShape(8.dp))
+                .border(1.5.dp, GoldPrimary, RoundedCornerShape(8.dp))
+        ) {
+            Image(
+                painter = painterResource(id = com.example.R.drawable.logo_gusion),
+                contentDescription = "Gusion Logo",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
+    } else {
+        val roleColor = when (hero.role) {
+            "Tank" -> Color(0xFF3182CE)
+            "Fighter" -> Color(0xFFDD6B20)
+            "Assassin" -> Color(0xFFE53E3E)
+            "Mage" -> Color(0xFF805AD5)
+            "Marksman" -> Color(0xFFECC94B)
+            else -> Color(0xFF319795) // Support
+        }
+        val roleLighterColor = when (hero.role) {
+            "Tank" -> Color(0xFF63B3ED)
+            "Fighter" -> Color(0xFFF6AD55)
+            "Assassin" -> Color(0xFFFC8181)
+            "Mage" -> Color(0xFFB794F4)
+            "Marksman" -> Color(0xFFF6E05E)
+            else -> Color(0xFF4FD1C5)
+        }
+
+        val initials = if (hero.name.length >= 2) hero.name.take(2).uppercase() else hero.name.take(1).uppercase()
+
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(RoundedCornerShape(8.dp))
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(roleColor.copy(alpha = 0.5f), Color(0xFF0F172A))
+                    )
+                )
+                .border(
+                    width = 1.dp,
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(roleLighterColor, roleColor)
+                    ),
+                    shape = RoundedCornerShape(8.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(Color.White.copy(alpha = 0.15f), Color.Transparent),
+                            radius = 40f
+                        )
+                    )
+            )
+
+            Text(
+                text = initials,
+                fontSize = (size.value * 0.38f).sp,
+                fontWeight = FontWeight.Black,
+                color = roleLighterColor,
+                fontFamily = FontFamily.Monospace,
+                letterSpacing = 0.5.sp
+            )
         }
     }
 }
